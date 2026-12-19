@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Palet tema kelompok "Samudra" — ganti nilai di sini untuk mengganti warna seluruh aplikasi.
+       Grafik ikut membaca variabel ini lewat JavaScript. */
+    :root {
+      --primary: #0369a1;        /* biru laut */
+      --primary-dark: #075985;
+      --primary-soft: #a5d8f3;
+      --secondary: #047857;      /* hijau toska */
+      --accent: #ea580c;         /* jingga karang */
+      --danger: #e11d48;         /* merah koral */
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --bg: #f1f6fa;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px;
+      font: inherit; font-weight: 600; font-size: 15px;
+      color: #fff; background: var(--primary);
+      border: none; border-radius: 10px;
+      cursor: pointer; text-decoration: none;
+      transition: background .15s, transform .05s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
+    .btn-block { width: 100%; }
+    .btn-light { background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); }
+    .btn-light:hover { background: rgba(255, 255, 255, .28); }
+
+    .muted { color: var(--muted); font-size: 14px; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% block body %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head %}
+<style>
+  .dash { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+
+  /* Header bergradasi */
+  .dash-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 28px 32px;
+    border-radius: var(--radius);
+    color: #fff;
+    background: linear-gradient(120deg, var(--primary), var(--secondary));
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  .dash-date { font-size: 14px; opacity: .85; font-weight: 500; }
+  .dash-header h1 { font-size: 28px; font-weight: 800; margin: 2px 0 4px; }
+  .dash-sub { font-size: 15px; opacity: .9; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Kartu statistik */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .stat { display: flex; align-items: center; gap: 16px; }
+  .stat-icon {
+    width: 52px; height: 52px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 14px; color: #fff;
+  }
+  .stat-icon svg { width: 24px; height: 24px; }
+  .bg-primary { background: var(--primary); }
+  .bg-secondary { background: var(--secondary); }
+  .bg-accent { background: var(--accent); }
+  .stat-label { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .stat-value { font-size: 30px; font-weight: 800; line-height: 1.15; }
+
+  /* Baris grafik & tabel: 2/3 + 1/3 */
+  .row-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .row-2-1 > * { min-width: 0; } /* agar tabel lebar tidak mendorong halaman melebihi layar */
+  .card h2 { font-size: 17px; font-weight: 700; }
+  .card-head { margin-bottom: 16px; }
+  .chart-box { position: relative; height: 280px; }
+  .chart-note { margin-top: 12px; text-align: center; }
+  .chart-error { display: grid; place-items: center; height: 100%; text-align: center; }
+
+  /* Tabel user terbaru */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    text-align: left; font-weight: 600; color: var(--muted);
+    font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+    padding: 0 12px 12px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .user-cell { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .avatar {
+    width: 36px; height: 36px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 50%; color: #fff; font-weight: 700;
+  }
+  .av-1 { background: var(--primary); }
+  .av-2 { background: var(--secondary); }
+  .av-3 { background: var(--accent); }
+  .av-4 { background: var(--danger); }
+  .av-5 { background: var(--primary-dark); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    color: var(--success); background: var(--success-bg);
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .empty { padding: 24px 12px; text-align: center; }
+
+  /* Responsif: di bawah 800px semua tersusun ke bawah */
+  @media (max-width: 800px) {
+    .dash { padding: 16px 14px 32px; gap: 16px; }
+    .dash-header { flex-direction: column; align-items: flex-start; padding: 22px; }
+    .dash-header h1 { font-size: 23px; }
+    .stats, .row-2-1 { grid-template-columns: 1fr; gap: 16px; }
+    .chart-box { height: 240px; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dash">
+
+  <header class="dash-header">
+    <div>
+      <p class="dash-date">{{ tanggal_hari_ini }}</p>
+      <h1>Halo, {{ nama }} 👋</h1>
+      <p class="dash-sub">Ringkasan data user dari database Supabase.</p>
+    </div>
+    <a href="{{ url_for('logout') }}" class="btn btn-light">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </header>
+
+  <section class="stats" aria-label="Statistik user">
+    <div class="card stat">
+      <div class="stat-icon bg-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div><p class="stat-label">Total User</p><p class="stat-value">{{ total_user }}</p></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-icon bg-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      </div>
+      <div><p class="stat-label">User Baru Hari Ini</p><p class="stat-value">{{ user_hari_ini }}</p></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-icon bg-accent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div><p class="stat-label">User Baru 7 Hari</p><p class="stat-value">{{ user_7_hari }}</p></div>
+    </div>
+  </section>
+
+  <section class="row-2-1">
+    <div class="card">
+      <div class="card-head">
+        <h2>Pendaftaran User</h2>
+        <p class="muted">User baru per hari, 7 hari terakhir</p>
+      </div>
+      <div class="chart-box"><canvas id="grafikGaris" role="img" aria-label="Grafik garis jumlah user baru per hari selama 7 hari terakhir"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Komposisi User</h2>
+        <p class="muted">User baru 7 hari vs user lama</p>
+      </div>
+      <div class="chart-box"><canvas id="grafikDonut" role="img" aria-label="Grafik donut perbandingan user baru 7 hari dan user lama"></canvas></div>
+    </div>
+  </section>
+
+  <section class="row-2-1">
+    <div class="card">
+      <div class="card-head">
+        <h2>User Terbaru</h2>
+        <p class="muted">5 user yang terakhir mendaftar</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nama</th><th>Username</th><th>Tanggal Daftar</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for u in user_terbaru %}
+            <tr>
+              <td><div class="user-cell"><span class="avatar av-{{ loop.index }}" aria-hidden="true">{{ u.inisial }}</span>{{ u.nama }}</div></td>
+              <td class="muted">@{{ u.username }}</td>
+              <td>{{ u.tanggal }}</td>
+              <td><span class="badge">Aktif</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty muted">Belum ada user.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Hari Favorit Mendaftar</h2>
+        <p class="muted">Jumlah pendaftar per hari dalam seminggu</p>
+      </div>
+      <div class="chart-box"><canvas id="grafikBatang" role="img" aria-label="Grafik batang jumlah pendaftar per hari dalam seminggu"></canvas></div>
+      {% if hari_teramai %}<p class="chart-note muted">Paling ramai: <strong>{{ hari_teramai }}</strong></p>{% endif %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  // Data dihitung di Flask (route /dashboard) lalu dikirim dengan filter tojson
+  const dataGaris = {{ grafik_garis | tojson }};
+  const dataDonut = {{ grafik_donut | tojson }};
+  const dataBatang = {{ grafik_batang | tojson }};
+
+  if (typeof Chart === 'undefined') {
+    document.querySelectorAll('.chart-box').forEach(el => {
+      el.innerHTML = '<p class="chart-error muted">Grafik gagal dimuat. Cek koneksi internet, lalu refresh.</p>';
+    });
+  } else {
+    // Warna grafik diambil dari CSS variables di :root, jadi ikut berubah bila palet diganti
+    const css = getComputedStyle(document.documentElement);
+    const warna = nama => css.getPropertyValue(nama).trim();
+    const rgba = (hex, a) => {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`;
+    };
+    const primary = warna('--primary');
+    const secondary = warna('--secondary');
+
+    Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
+    Chart.defaults.color = warna('--muted');
+    const grid = { color: warna('--border') };
+    const tooltip = { padding: 10, cornerRadius: 8, displayColors: false };
+
+    // 1. Grafik garis "Pendaftaran User" dengan area gradasi
+    new Chart(document.getElementById('grafikGaris'), {
+      type: 'line',
+      data: {
+        labels: dataGaris.labels,
+        datasets: [{
+          label: 'User baru',
+          data: dataGaris.data,
+          borderColor: primary,
+          borderWidth: 3,
+          fill: true,
+          cubicInterpolationMode: 'monotone', // Prompt 4b: lengkungan tidak turun di bawah 0
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: primary,
+          pointBorderWidth: 2,
+          backgroundColor: ({ chart }) => {
+            const area = chart.chartArea;
+            if (!area) return 'transparent';
+            const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+            g.addColorStop(0, rgba(primary, .35));
+            g.addColorStop(1, rgba(primary, 0));
+            return g;
+          },
+        }],
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip },
+        scales: {
+          y: { beginAtZero: true, grace: '10%', ticks: { precision: 0 }, grid },
+          x: { grid: { display: false } },
+        },
+      },
+    });
+
+    // 2. Grafik donut "Komposisi User"
+    new Chart(document.getElementById('grafikDonut'), {
+      type: 'doughnut',
+      data: {
+        labels: dataDonut.labels,
+        datasets: [{
+          data: dataDonut.data,
+          backgroundColor: [secondary, warna('--primary-soft')],
+          borderColor: '#fff',
+          borderWidth: 3,
+          hoverOffset: 6,
+        }],
+      },
+      options: {
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+          tooltip,
+        },
+      },
+    });
+
+    // 3. Visualisasi baru: grafik batang pendaftar per hari dalam seminggu (hari teramai disorot)
+    const maks = Math.max(...dataBatang.data);
+    new Chart(document.getElementById('grafikBatang'), {
+      type: 'bar',
+      data: {
+        labels: dataBatang.labels.map(h => h.slice(0, 3)),
+        datasets: [{
+          label: 'Pendaftar',
+          data: dataBatang.data,
+          backgroundColor: dataBatang.data.map(v => v === maks && v > 0 ? warna('--accent') : rgba(secondary, .8)),
+          borderRadius: 8,
+          maxBarThickness: 28,
+        }],
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltip, callbacks: { title: items => dataBatang.labels[items[0].dataIndex] } },
+        },
+        scales: {
+          y: { beginAtZero: true, grace: '10%', ticks: { precision: 0 }, grid },
+          x: { grid: { display: false } },
+        },
+      },
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block head %}
+<style>
+  .login-page {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 45%),
+      radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--secondary) 22%, transparent), transparent 45%),
+      linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, #fff), color-mix(in srgb, var(--secondary) 8%, #fff));
+  }
+  .login-card { width: 100%; max-width: 400px; padding: 36px 32px; }
+  .logo {
+    width: 56px; height: 56px; margin: 0 auto 20px;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff; font-weight: 800; font-size: 20px; letter-spacing: .5px;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .login-card h1 { text-align: center; font-size: 24px; font-weight: 800; }
+  .login-card .muted { text-align: center; margin: 4px 0 24px; }
+  .field { margin-bottom: 16px; }
+  .alert {
+    margin-bottom: 16px; padding: 10px 14px;
+    border-radius: 10px; font-size: 14px;
+    color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, #fff);
+    border: 1px solid color-mix(in srgb, var(--danger) 25%, #fff);
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<main class="login-page">
+  <div class="card login-card">
+    <div class="logo" aria-hidden="true">DB</div>
+    <h1>Selamat Datang</h1>
+    <p class="muted">Masuk untuk membuka dashboard</p>
+
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('login') }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Masuk</button>
+    </form>
+  </div>
+</main>
+{% endblock %}
